@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحان المعياري التطبيقي للكورس (CRS-002) (CRS-002) — امتحان أوفلاين v1.3.30</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+        body { margin: 0; background: #e2e8f0; color: #0f172a; line-height: 1.75; }
+        .hidden { display: none !important; }
+        .offline-ribbon { background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); color: #f8fafc; padding: 8px 22px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .mode-badge { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        .mode-official { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .mode-practice { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        .login-wrap { min-height: calc(100vh - 46px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-card { background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 18px 35px rgba(15,23,42,0.14); width: 100%; max-width: 500px; border-top: 8px solid #1e3a8a; }
+        .brand-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+        .brand-row img { height: 44px; border-radius: 8px; }
+        .field-label { display: block; font-weight: 700; margin-bottom: 6px; color: #334155; }
+        .field-input { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 15px; font-weight: 700; outline: none; }
+        .field-input:focus { border-color: #1d4ed8; }
+        .btn { border: none; border-radius: 10px; padding: 12px 22px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.15s; }
+        .btn-primary { background: #1e3a8a; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: #059669; color: #fff; }
+        .btn-success:hover { background: #047857; }
+        .btn-warn { background: #d97706; color: #fff; }
+        .btn-muted { background: #475569; color: #fff; }
+        .sticky-bar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 4px solid #1e3a8a; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 6px 14px rgba(15,23,42,0.08); }
+        .timer-box { font-family: Consolas, monospace; font-size: 26px; font-weight: 900; color: #dc2626; background: #fef2f2; border: 2px solid #fecaca; padding: 6px 16px; border-radius: 10px; }
+        .exam-container { max-width: 980px; margin: 24px auto 60px auto; padding: 0 16px; }
+        .section-box { background: #fff; border-radius: 14px; padding: 26px; margin-bottom: 22px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(15,23,42,0.05); }
+        .section-title { margin: 0 0 14px 0; color: #1e3a8a; border-bottom: 2px solid #dbeafe; padding-bottom: 10px; font-size: 20px; }
+        .notes-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 16px 24px; margin: 0; }
+        .q-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+        .q-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; }
+        .q-num { background: #1e3a8a; color: #fff; padding: 2px 10px; border-radius: 999px; font-weight: 800; }
+        .q-cat { background: #e0e7ff; color: #3730a3; padding: 2px 10px; border-radius: 999px; font-weight: 700; }
+        .q-text { font-weight: 800; font-size: 16.5px; margin: 6px 0 14px 0; color: #0f172a; }
+        .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+        .opt-label { display: block; padding: 12px 14px; border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; cursor: pointer; font-weight: 600; transition: 0.15s; }
+        .opt-label:hover { background: #eff6ff; border-color: #93c5fd; }
+        input.peer:checked + label.opt-label { background: #1e40af; color: #fff; border-color: #1e40af; font-weight: 800; }
+        textarea.prac-input { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; background: #fefce8; font-size: 15px; font-weight: 600; font-family: inherit; }
+        textarea.prac-input:focus { background: #fff; border-color: #1d4ed8; outline: none; }
+        .result-banner { background: #ecfdf5; border: 2px solid #10b981; border-radius: 14px; padding: 24px; margin-bottom: 22px; }
+        .fb-item { border-radius: 10px; padding: 14px; margin-bottom: 12px; border: 1px solid #cbd5e1; }
+        .fb-ok { background: #ecfdf5; border-color: #34d399; }
+        .fb-bad { background: #fef2f2; border-color: #f87171; }
+        @media print {
+            .offline-ribbon, .sticky-bar button, .no-print { display: none !important; }
+            body { background: #fff; }
+            .section-box, .q-card { box-shadow: none; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-ribbon">
+        <span>🏛️ إيكونو ارتقاء | EconoErtiqa — حزمة الامتحان أوفلاين (v1.3.30)</span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="mode-badge mode-official">🔒 وضع رسمي للتسليم أوفلاين (بدون مفاتيح حلول — يُصدّر ملف إجابة للمعهد)</span>
+            <span style="font-size:12px; color:#cbd5e1;">💾 الحفظ المحلي التلقائي مفعّل</span>
+        </div>
+    </div>
+
+    <div id="login-screen" class="login-wrap">
+        <div class="login-card">
+            <div class="brand-row">
+                <img src="vendor/econoertiqa_logo.png" alt="EconoErtiqa" onerror="this.style.display='none'">
+                <strong style="font-size:18px; color:#1e3a8a;">معهد إيكونو ارتقاء للتدريب</strong>
+            </div>
+            <h2 style="text-align:center; margin:0 0 6px 0; color:#0f172a;">الامتحان المعياري التطبيقي للكورس (CRS-002)</h2>
+            <p style="text-align:center; color:#475569; font-size:13.5px; margin:0 0 20px 0; font-weight:700;">
+                رمز الامتحان: CRS-002 | المدة: 90 دقيقة | عدد الأسئلة: 20
+            </p>
+            <div style="margin-bottom:14px;">
+                <label class="field-label">الاسم الثلاثي للمتدرب:</label>
+                <input type="text" id="trainee_name" class="field-input" placeholder="أدخل اسمك الكامل...">
+            </div>
+            <div style="margin-bottom:20px;">
+                <label class="field-label">الرقم التدريبي:</label>
+                <input type="text" id="trainee_id" class="field-input" placeholder="مثال: TR-101">
+            </div>
+            <button type="button" onclick="startExam()" class="btn btn-primary" style="width:100%;">🚀 ابدأ الامتحان وابدأ المؤقت</button>
+        </div>
+    </div>
+
+    <div id="exam-screen" class="hidden">
+        <div class="sticky-bar">
+            <div>
+                <strong style="font-size:17px; color:#1e3a8a;">الامتحان المعياري التطبيقي للكورس (CRS-002)</strong>
+                <div style="font-size:12.5px; color:#475569;" id="trainee_meta_line"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div id="timer" class="timer-box">00:00:00</div>
+                <button id="submit-btn" type="button" onclick="submitExam(false)" class="btn btn-success">✅ اعتماد وإنهاء الامتحان</button>
+                
+            </div>
+        </div>
+
+        <div class="exam-container">
+            <div id="result-panel" class="result-banner hidden"></div>
+
+            <div class="section-box">
+                <h3 class="section-title">أولاً: معطيات الحالة العملية الشاملة</h3>
+                <p style="font-weight:700; font-size:16px; margin-top:0;">شركة الرافد للصناعة تُعدّ بياناتها المالية في 31 كانون الأول 2026. أنتجت خلال السنة 30,000 وحدة، بينما الطاقة الإنتاجية العادية لخطها 40,000 وحدة. بلغت مصاريفها الصناعية المباشرة 2,400,000 ليرة، وغير المباشرة المتغيرة 600,000 ليرة، وغير المباشرة الثابتة 1,600,000 ليرة. واشترت مواد بـ 900,000 ليرة بسعر القائمة مع خصم تجاري 10%، إضافة إلى رسوم استيراد 40,000 ليرة وتكاليف نقل 25,000 ليرة. وفي 31 كانون الأول كان لديها بند مخزون تكلفته 200,000 ليرة وصافي قيمته القابلة للتحقق 160,000 ليرة، وبضاعة مشتراة في الطريق قيمتها 150,000 ليرة بشروط تسليم محل المشتري.</p>
+                <ul class="notes-box"><li>1. نصيب الوحدة: مباشرة 2,400,000 ÷ 30,000 = 80 ليرة، ومتغيرة 600,000 ÷ 30,000 = 20 ليرة، وثابتة 1,600,000 ÷ 40,000 = 40 ليرة، فتكون تكلفة الوحدة 140 ليرة.</li><li>2. الثابتة المحمّلة على الإنتاج = 30,000 × 40 = 1,200,000 ليرة، ويبقى 400,000 ليرة غير قابل للتوزيع يُقيد مصروفاً للفترة بسبب الطاقة العاطلة.</li><li>3. تكلفة المواد المشتراة = 900,000 − 90,000 (خصم تجاري) + 40,000 (رسوم استيراد) + 25,000 (نقل) = 875,000 ليرة.</li><li>4. خسارة تخفيض بند المخزون = 200,000 − 160,000 = 40,000 ليرة، فتكون المصاريف المعترف بها للفترة من الطاقة العاطلة والتخفيض 400,000 + 40,000 = 440,000 ليرة.</li><li>5. البضاعة المشتراة في الطريق بقيمة 150,000 ليرة بشروط تسليم محل المشتري لا تدخل ضمن مخزون شركة الرافد في 31 كانون الأول لأن الملكية القانونية لا تنتقل إليها إلا عند التسليم في محلها.</li></ul>
+            </div>
+
+            <div class="section-box">
+                <h3 class="section-title">ثانياً: أسئلة المواقف المهنية (50 درجة)</h3>
+                <div class="q-card" id="q_card_1"><div class="q-head"><span class="q-num">سؤال 01</span><span class="q-cat">قياس المخزون</span></div><p class="q-text">وفق معيار المحاسبة الدولي رقم 2، بأي قيمة يُقاس المخزون؟</p><div class="opt-grid"><div><input type="radio" name="q1" id="q1_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q1_A" class="opt-label"><b>A)</b> بالتكلفة فقط دون النظر إلى قيمته السوقية</label></div><div><input type="radio" name="q1" id="q1_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q1_B" class="opt-label"><b>B)</b> بصافي القيمة القابلة للتحقق فقط</label></div><div><input type="radio" name="q1" id="q1_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q1_C" class="opt-label"><b>C)</b> بالتكلفة أو صافي القيمة القابلة للتحقق أيهما أقل</label></div><div><input type="radio" name="q1" id="q1_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q1_D" class="opt-label"><b>D)</b> بالتكلفة أو صافي القيمة القابلة للتحقق أيهما أكبر</label></div></div></div>
+<div class="q-card" id="q_card_2"><div class="q-head"><span class="q-num">سؤال 02</span><span class="q-cat">نطاق تطبيق المعيار</span></div><p class="q-text">أي مما يلي يخرج من نطاق معيار المحاسبة الدولي رقم 2؟</p><div class="opt-grid"><div><input type="radio" name="q2" id="q2_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q2_A" class="opt-label"><b>A)</b> الأصول البيولوجية المتعلقة بالنشاط الزراعي</label></div><div><input type="radio" name="q2" id="q2_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q2_B" class="opt-label"><b>B)</b> البضاعة تحت التشغيل</label></div><div><input type="radio" name="q2" id="q2_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q2_C" class="opt-label"><b>C)</b> المواد المستخدمة في عملية الإنتاج</label></div><div><input type="radio" name="q2" id="q2_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q2_D" class="opt-label"><b>D)</b> البضاعة التامة الصنع المعدة للبيع</label></div></div></div>
+<div class="q-card" id="q_card_3"><div class="q-head"><span class="q-num">سؤال 03</span><span class="q-cat">التعريفات</span></div><p class="q-text">كيف يُحدد صافي القيمة القابلة للتحقق؟</p><div class="opt-grid"><div><input type="radio" name="q3" id="q3_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q3_A" class="opt-label"><b>A)</b> سعر البيع المقدر مطروحاً منه تكلفة إتمام البيع فقط</label></div><div><input type="radio" name="q3" id="q3_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q3_B" class="opt-label"><b>B)</b> القيمة العادلة للأصل في معاملة بين أطراف راغبة ومطلعة</label></div><div><input type="radio" name="q3" id="q3_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q3_C" class="opt-label"><b>C)</b> التكلفة التاريخية مطروحاً منها مجمع الاستهلاك</label></div><div><input type="radio" name="q3" id="q3_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q3_D" class="opt-label"><b>D)</b> سعر البيع المقدر في السياق الطبيعي مطروحاً منه التكلفة المقدرة لإتمام الإنجاز والتكلفة المقدرة لإتمام البيع</label></div></div></div>
+<div class="q-card" id="q_card_4"><div class="q-head"><span class="q-num">سؤال 04</span><span class="q-cat">تكلفة المخزون</span></div><p class="q-text">أي البنود التالية لا يدخل في تكلفة المخزون ويُعترف به مصروفاً في فترة تكبده؟</p><div class="opt-grid"><div><input type="radio" name="q4" id="q4_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q4_A" class="opt-label"><b>A)</b> رسوم الاستيراد</label></div><div><input type="radio" name="q4" id="q4_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q4_B" class="opt-label"><b>B)</b> تكاليف البيع</label></div><div><input type="radio" name="q4" id="q4_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q4_C" class="opt-label"><b>C)</b> تكاليف النقل المرتبطة مباشرة بالشراء</label></div><div><input type="radio" name="q4" id="q4_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q4_D" class="opt-label"><b>D)</b> تكاليف المناولة المرتبطة مباشرة بالشراء</label></div></div></div>
+<div class="q-card" id="q_card_5"><div class="q-head"><span class="q-num">سؤال 05</span><span class="q-cat">صيغ تحديد التكلفة</span></div><p class="q-text">متى يتعين استخدام طريقة التمييز المحدد لتكاليف كل بند؟</p><div class="opt-grid"><div><input type="radio" name="q5" id="q5_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q5_A" class="opt-label"><b>A)</b> لجميع بنود المخزون دون استثناء</label></div><div><input type="radio" name="q5" id="q5_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q5_B" class="opt-label"><b>B)</b> عند ارتفاع الأسعار فقط</label></div><div><input type="radio" name="q5" id="q5_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q5_C" class="opt-label"><b>C)</b> عند غياب فواتير الشراء</label></div><div><input type="radio" name="q5" id="q5_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q5_D" class="opt-label"><b>D)</b> للبنود التي لا يمكن عادة استخدام أحدها محل الآخر، أو الخدمات المفصولة لمشروعات محددة</label></div></div></div>
+<div class="q-card" id="q_card_6"><div class="q-head"><span class="q-num">سؤال 06</span><span class="q-cat">الاعتراف بالمصروف</span></div><p class="q-text">متى يُعترف بتكلفة المخزون مصروفاً في قائمة الدخل؟</p><div class="opt-grid"><div><input type="radio" name="q6" id="q6_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q6_A" class="opt-label"><b>A)</b> عند بيع المخزون وبسعر التكلفة مقابل الاعتراف بإيراد البيع، وتُعترف خسائر التخفيض في فترة حدوثها</label></div><div><input type="radio" name="q6" id="q6_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q6_B" class="opt-label"><b>B)</b> عند الشراء مباشرة لأن النقد خرج</label></div><div><input type="radio" name="q6" id="q6_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q6_C" class="opt-label"><b>C)</b> عند إعداد الميزانية في نهاية السنة</label></div><div><input type="radio" name="q6" id="q6_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q6_D" class="opt-label"><b>D)</b> عند استلام أمر الشراء من الإدارة</label></div></div></div>
+<div class="q-card" id="q_card_7"><div class="q-head"><span class="q-num">سؤال 07</span><span class="q-cat">تكاليف التحويل</span></div><p class="q-text">على أي أساس تُخصص النفقات الصناعية غير المباشرة الثابتة على وحدات الإنتاج؟</p><div class="opt-grid"><div><input type="radio" name="q7" id="q7_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q7_A" class="opt-label"><b>A)</b> على الإنتاج الفعلي المنخفض</label></div><div><input type="radio" name="q7" id="q7_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q7_B" class="opt-label"><b>B)</b> على الطاقة القصوى الممكنة</label></div><div><input type="radio" name="q7" id="q7_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q7_C" class="opt-label"><b>C)</b> على حجم الطاقة الإنتاجية العادية</label></div><div><input type="radio" name="q7" id="q7_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q7_D" class="opt-label"><b>D)</b> على عدد ساعات العمل الإضافية</label></div></div></div>
+<div class="q-card" id="q_card_8"><div class="q-head"><span class="q-num">سؤال 08</span><span class="q-cat">تطبيق — المنتجات المشتركة والمنتج الثانوي</span></div><p class="q-text">تكبدت شركة تكرير تكلفة مشتركة قدرها 150,000 ليرة لإنتاج 300 برميل بنزين و200 برميل زيوت و100 برميل كاز، إضافة إلى منتج ثانوي يمكن بيعه فوراً بمبلغ 6,000 ليرة. ما نصيب البنزين من التكاليف المشتركة عند التوزيع على أساس الكمية؟</p><div class="opt-grid"><div><input type="radio" name="q8" id="q8_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q8_A" class="opt-label"><b>A)</b> 75,000 ليرة</label></div><div><input type="radio" name="q8" id="q8_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q8_B" class="opt-label"><b>B)</b> 72,000 ليرة</label></div><div><input type="radio" name="q8" id="q8_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q8_C" class="opt-label"><b>C)</b> 48,000 ليرة</label></div><div><input type="radio" name="q8" id="q8_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q8_D" class="opt-label"><b>D)</b> 24,000 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_9"><div class="q-head"><span class="q-num">سؤال 09</span><span class="q-cat">تطبيق — أثر التضخم على صيغ التكلفة</span></div><p class="q-text">في حالات التضخم (ارتفاع الأسعار)، إذا استخدمت المنشأة طريقة متوسط التكلفة المرجح بدلاً من الوارد أولاً صادر أولاً (FIFO)، فأي العبارات التالية خاطئة؟</p><div class="opt-grid"><div><input type="radio" name="q9" id="q9_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q9_A" class="opt-label"><b>A)</b> تكلفة البضاعة المتاحة للبيع ستنخفض</label></div><div><input type="radio" name="q9" id="q9_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q9_B" class="opt-label"><b>B)</b> تكلفة البضاعة المتاحة للبيع لن تتغير</label></div><div><input type="radio" name="q9" id="q9_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q9_C" class="opt-label"><b>C)</b> عدد وحدات مخزون آخر المدة لن يتغير</label></div><div><input type="radio" name="q9" id="q9_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q9_D" class="opt-label"><b>D)</b> مجمل الربح سينخفض مقارنة بطريقة الوارد أولاً صادر أولاً</label></div></div></div>
+<div class="q-card" id="q_card_10"><div class="q-head"><span class="q-num">سؤال 10</span><span class="q-cat">تطبيق — تكلفة الشراء</span></div><p class="q-text">ما تكلفة المواد المشتراة في سيناريو شركة الرافد (سعر القائمة 900,000، خصم تجاري 10%، رسوم استيراد 40,000، نقل 25,000)؟</p><div class="opt-grid"><div><input type="radio" name="q10" id="q10_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q10_A" class="opt-label"><b>A)</b> 900,000 ليرة</label></div><div><input type="radio" name="q10" id="q10_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q10_B" class="opt-label"><b>B)</b> 810,000 ليرة</label></div><div><input type="radio" name="q10" id="q10_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q10_C" class="opt-label"><b>C)</b> 965,000 ليرة</label></div><div><input type="radio" name="q10" id="q10_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q10_D" class="opt-label"><b>D)</b> 875,000 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_11"><div class="q-head"><span class="q-num">سؤال 11</span><span class="q-cat">تطبيق — فرق السعر النقدي والآجل</span></div><p class="q-text">اشترت شركة 40 طناً بسعر آجل 12,000 ليرة للطن، والسعر النقدي 10,000 ليرة للطن. ما تكلفة المخزون الواجب إثباتها؟</p><div class="opt-grid"><div><input type="radio" name="q11" id="q11_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q11_A" class="opt-label"><b>A)</b> 480,000 ليرة</label></div><div><input type="radio" name="q11" id="q11_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q11_B" class="opt-label"><b>B)</b> 400,000 ليرة</label></div><div><input type="radio" name="q11" id="q11_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q11_C" class="opt-label"><b>C)</b> 440,000 ليرة</label></div><div><input type="radio" name="q11" id="q11_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q11_D" class="opt-label"><b>D)</b> 520,000 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_12"><div class="q-head"><span class="q-num">سؤال 12</span><span class="q-cat">تطبيق — تقييم خطوط المنتجات ورفض المقاصة</span></div><p class="q-text">لدى شركة ثلاثة خطوط منتجات: الخط (أ) تكلفته 100,000 وصافي قيمته القابلة للتحقق 120,000، والخط (ب) تكلفته 80,000 وصافي قيمته 70,000، والخط (ج) تكلفته 50,000 وصافي قيمته 45,000. ما قيمة المخزون ومبلغ خسارة الانخفاض عند تطبيق قاعدة الأقل على كل خط على حدة؟</p><div class="opt-grid"><div><input type="radio" name="q12" id="q12_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q12_A" class="opt-label"><b>A)</b> قيمة المخزون 230,000 ليرة ولا توجد خسارة لأن إجمالي صافي القيمة (235,000) يتجاوز التكلفة</label></div><div><input type="radio" name="q12" id="q12_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q12_B" class="opt-label"><b>B)</b> قيمة المخزون 235,000 ليرة ومكسب تقييم 5,000 ليرة</label></div><div><input type="radio" name="q12" id="q12_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q12_C" class="opt-label"><b>C)</b> قيمة المخزون 215,000 ليرة وخسارة انخفاض 15,000 ليرة</label></div><div><input type="radio" name="q12" id="q12_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q12_D" class="opt-label"><b>D)</b> قيمة المخزون 220,000 ليرة وخسارة انخفاض 10,000 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_13"><div class="q-head"><span class="q-num">سؤال 13</span><span class="q-cat">تطبيق — عكس التخفيض</span></div><p class="q-text">بالاستناد إلى سيناريو شركة الرافد، إذا ارتفع صافي القيمة القابلة للتحقق لبند المخزون (الذي تكلفته 200,000 ليرة وخُفض إلى 160,000 ليرة) إلى 230,000 ليرة في الفترة التالية، فما مبلغ العكس الواجب إثباته؟</p><div class="opt-grid"><div><input type="radio" name="q13" id="q13_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q13_A" class="opt-label"><b>A)</b> 70,000 ليرة</label></div><div><input type="radio" name="q13" id="q13_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q13_B" class="opt-label"><b>B)</b> 40,000 ليرة</label></div><div><input type="radio" name="q13" id="q13_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q13_C" class="opt-label"><b>C)</b> 30,000 ليرة</label></div><div><input type="radio" name="q13" id="q13_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q13_D" class="opt-label"><b>D)</b> لا يجوز العكس إطلاقاً</label></div></div></div>
+<div class="q-card" id="q_card_14"><div class="q-head"><span class="q-num">سؤال 14</span><span class="q-cat">تطبيق — طريقة التجزئة</span></div><p class="q-text">متجر: مخزون أول 18,000 ليرة، مشتريات 62,000، صافي مبيعات 90,000، وهامش ربح مضاف على التكلفة 25%. ما مخزون آخر المدة؟</p><div class="opt-grid"><div><input type="radio" name="q14" id="q14_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q14_A" class="opt-label"><b>A)</b> 8,000 ليرة</label></div><div><input type="radio" name="q14" id="q14_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q14_B" class="opt-label"><b>B)</b> 12,500 ليرة</label></div><div><input type="radio" name="q14" id="q14_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q14_C" class="opt-label"><b>C)</b> 20,000 ليرة</label></div><div><input type="radio" name="q14" id="q14_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q14_D" class="opt-label"><b>D)</b> 10,000 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_15"><div class="q-head"><span class="q-num">سؤال 15</span><span class="q-cat">تطبيق — الوارد أولاً صادر أولاً</span></div><p class="q-text">مشتريات: 200 وحدة بـ10 ليرات، و300 وحدة بـ12، و500 وحدة بـ14؛ والمبيع 700 وحدة. ما تكلفة مخزون آخر المدة بطريقة الوارد أولاً صادر أولاً؟</p><div class="opt-grid"><div><input type="radio" name="q15" id="q15_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q15_A" class="opt-label"><b>A)</b> 3,780 ليرة</label></div><div><input type="radio" name="q15" id="q15_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q15_B" class="opt-label"><b>B)</b> 8,400 ليرة</label></div><div><input type="radio" name="q15" id="q15_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q15_C" class="opt-label"><b>C)</b> 4,200 ليرة</label></div><div><input type="radio" name="q15" id="q15_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q15_D" class="opt-label"><b>D)</b> 2,800 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_16"><div class="q-head"><span class="q-num">سؤال 16</span><span class="q-cat">تطبيق — المتوسط المرجح</span></div><p class="q-text">بالمعطيات نفسها (1,000 وحدة بتكلفة إجمالية 12,600 ليرة، ومخزون آخر المدة 300 وحدة)، ما متوسط التكلفة للوحدة وتكلفة المخزون؟</p><div class="opt-grid"><div><input type="radio" name="q16" id="q16_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q16_A" class="opt-label"><b>A)</b> متوسط 14.0 ومخزون 4,200</label></div><div><input type="radio" name="q16" id="q16_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q16_B" class="opt-label"><b>B)</b> متوسط 10.0 ومخزون 3,000</label></div><div><input type="radio" name="q16" id="q16_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q16_C" class="opt-label"><b>C)</b> متوسط 12.0 ومخزون 3,600</label></div><div><input type="radio" name="q16" id="q16_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q16_D" class="opt-label"><b>D)</b> متوسط 12.6 ومخزون 3,780</label></div></div></div>
+<div class="q-card" id="q_card_17"><div class="q-head"><span class="q-num">سؤال 17</span><span class="q-cat">حالة حدية — بضاعة نصف مصنعة</span></div><p class="q-text">بضاعة نصف مصنعة تكلفتها 12,000,000 ليرة، وتكاليف إتمامها 2,500,000، وصافي قيمتها الحالية 10,500,000، وصافي القيمة بعد الإتمام 14,000,000. ما الانخفاض الواجب إثباته؟</p><div class="opt-grid"><div><input type="radio" name="q17" id="q17_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q17_A" class="opt-label"><b>A)</b> 1,500,000 ليرة</label></div><div><input type="radio" name="q17" id="q17_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q17_B" class="opt-label"><b>B)</b> 500,000 ليرة</label></div><div><input type="radio" name="q17" id="q17_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q17_C" class="opt-label"><b>C)</b> لا انخفاض لأن صافي القيمة بعد الإتمام موجب</label></div><div><input type="radio" name="q17" id="q17_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q17_D" class="opt-label"><b>D)</b> 2,500,000 ليرة</label></div></div></div>
+<div class="q-card" id="q_card_18"><div class="q-head"><span class="q-num">سؤال 18</span><span class="q-cat">حالة حدية — انتقال الملكية</span></div><p class="q-text">باعت شركة بضاعة بمبلغ 30,000 ليرة وتكلفتها 20,000 ليرة بشروط تسليم محل المشتري، وما زالت في مستودعها في 31/12. كيف تُعامل في الجرد؟</p><div class="opt-grid"><div><input type="radio" name="q18" id="q18_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q18_A" class="opt-label"><b>A)</b> تُدرج بتكلفتها 20,000 لأن الملكية لم تنتقل بعد</label></div><div><input type="radio" name="q18" id="q18_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q18_B" class="opt-label"><b>B)</b> تُستبعد لأنها مبيعة ولها فاتورة</label></div><div><input type="radio" name="q18" id="q18_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q18_C" class="opt-label"><b>C)</b> تُستبعد لأنها خرجت من حيازة الشركة فعلياً</label></div><div><input type="radio" name="q18" id="q18_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q18_D" class="opt-label"><b>D)</b> تُدرج بقيمة بيعها 30,000</label></div></div></div>
+<div class="q-card" id="q_card_19"><div class="q-head"><span class="q-num">سؤال 19</span><span class="q-cat">حالة حدية — الجرد المستمر</span></div><p class="q-text">شركة تتبع الجرد المستمر، لكنها تثبت عند البيع قيد الإيراد فقط دون قيد كلفة البضاعة المباعة. ما أثر ذلك على قوائمها؟</p><div class="opt-grid"><div><input type="radio" name="q19" id="q19_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q19_A" class="opt-label"><b>A)</b> لا أثر لأن صافي الربح لا يتأثر بطريقة الجرد</label></div><div><input type="radio" name="q19" id="q19_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q19_B" class="opt-label"><b>B)</b> يُخفض المخزون ويُخفض الربح بالمقدار نفسه</label></div><div><input type="radio" name="q19" id="q19_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q19_C" class="opt-label"><b>C)</b> يُبالغ في تكلفة المبيعات ويُخفض المخزون</label></div><div><input type="radio" name="q19" id="q19_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q19_D" class="opt-label"><b>D)</b> يُبالغ في المخزون وفي الربح معاً بقيمة تكلفة المباع</label></div></div></div>
+<div class="q-card" id="q_card_20"><div class="q-head"><span class="q-num">سؤال 20</span><span class="q-cat">حالة حدية — الإفصاح</span></div><p class="q-text">أي مما يلي ليس من بنود الإفصاح السبعة المطلوبة عن المخزون؟</p><div class="opt-grid"><div><input type="radio" name="q20" id="q20_A" value="A" onchange="saveProgress()" class="hidden peer"><label for="q20_A" class="opt-label"><b>A)</b> السياسات المحاسبية المتبعة لقياس المخزون بما فيها صيغ احتساب التكلفة</label></div><div><input type="radio" name="q20" id="q20_B" value="B" onchange="saveProgress()" class="hidden peer"><label for="q20_B" class="opt-label"><b>B)</b> مبلغ أي عكس لتخفيض سابق والظروف التي أدت إليه</label></div><div><input type="radio" name="q20" id="q20_C" value="C" onchange="saveProgress()" class="hidden peer"><label for="q20_C" class="opt-label"><b>C)</b> معدل دوران المخزون ومقارنته بالقطاع</label></div><div><input type="radio" name="q20" id="q20_D" value="D" onchange="saveProgress()" class="hidden peer"><label for="q20_D" class="opt-label"><b>D)</b> المبلغ الدفتري للمخزون المرهون ضماناً لالتزامات</label></div></div></div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="section-title">ثالثاً: القسم العملي ودراسة الحالة التطبيقية (50 درجة)</h3>
+                <p style="font-size:13.5px; color:#475569; margin-top:0;">يمكنك كتابة إجابة نصية تحليلية لدراسة الحالة أو إدخال القيم الرقمية والحسابية بحسب طبيعة المطلوب:</p>
+                <div style="margin-bottom:18px;">
+                    <label class="field-label">1. احتسب تكلفة الوحدة الواحدة من الإنتاج لشركة الرافد (مباشرة + متغيرة + ثابتة) بالليرة:</label>
+                    <textarea id="prac1" rows="3" oninput="saveProgress()" class="prac-input" placeholder="اكتب إجابتك هنا..."></textarea>
+                </div>
+                <div>
+                    <label class="field-label">2. احتسب إجمالي المصاريف المعترف بها للفترة من الطاقة العاطلة وخسارة تخفيض المخزون بالليرة:</label>
+                    <textarea id="prac2" rows="3" oninput="saveProgress()" class="prac-input" placeholder="اكتب إجابتك هنا..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const EXAM_ID = "CRS-002";
+        const EXAM_MODE = "official";
+        const STORAGE_KEY = "econoertiqa_offline_exam_CRS-002_official";
+        const NUM_Q = 20;
+        const TOTAL_SECONDS = 5400;
+        const PRACTICE_KEY_B64 = "";
+        let endTime = 0, timerInterval = null, isSubmitted = false, lastSubmissionObj = null;
+
+        function escHtml(v) {
+            return String(v === null || v === undefined ? "" : v)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function decodeUtf8Base64(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder("utf-8").decode(bytes);
+        }
+
+        function updateMetaLine() {
+            const n = document.getElementById("trainee_name").value.trim();
+            const id = document.getElementById("trainee_id").value.trim();
+            const el = document.getElementById("trainee_meta_line");
+            if (el) el.textContent = "المتدرب: " + n + " | الرقم التدريبي: " + id + " | رمز الامتحان: " + EXAM_ID;
+        }
+
+        function saveProgress() {
+            if (isSubmitted) return;
+            const ans = {};
+            for (let i = 1; i <= NUM_Q; i++) {
+                const ch = document.querySelector('input[name="q' + i + '"]:checked');
+                if (ch) ans["q" + i] = ch.value;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    name: document.getElementById("trainee_name").value.trim(),
+                    id: document.getElementById("trainee_id").value.trim(),
+                    endTime: endTime,
+                    answers: ans,
+                    prac1: document.getElementById("prac1").value,
+                    prac2: document.getElementById("prac2").value,
+                    isSubmitted: false
+                }));
+            } catch (e) {}
+        }
+
+        function startExam() {
+            const n = document.getElementById("trainee_name").value.trim();
+            const id = document.getElementById("trainee_id").value.trim();
+            if (!n || !id) { alert("يرجى إدخال الاسم الثلاثي والرقم التدريبي أولاً."); return; }
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("exam-screen").classList.remove("hidden");
+            updateMetaLine();
+            endTime = Date.now() + (TOTAL_SECONDS * 1000);
+            saveProgress();
+            timerInterval = setInterval(tick, 500);
+        }
+
+        function tick() {
+            if (isSubmitted) return;
+            const rem = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
+            const h = Math.floor(rem / 3600), m = Math.floor((rem % 3600) / 60), s = rem % 60;
+            document.getElementById("timer").innerText = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+            if (rem <= 0) submitExam(true);
+        }
+
+        function downloadSubmissionJson() {
+            if (!lastSubmissionObj) return;
+            const safeId = String(lastSubmissionObj.id || "trainee").replace(/[^\w\-]/g, "_");
+            const blob = new Blob([JSON.stringify(lastSubmissionObj, null, 2)], { type: "application/json;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "إجابة_" + EXAM_ID + "_" + safeId + ".json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function resetOfflineExam() {
+            if (!confirm("هل تريد مسح إجاباتك وبدء محاولة تدريبية جديدة؟")) return;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            location.reload();
+        }
+
+        function evaluatePracticalItem(studentVal, targetVal, maxWeight) {
+            const rawS = String(studentVal === null || studentVal === undefined ? "" : studentVal).trim();
+            const rawT = String(targetVal === null || targetVal === undefined ? "" : targetVal).trim();
+            const numT = Number(rawT.replace(/,/g, ""));
+            const numS = Number(rawS.replace(/,/g, ""));
+            if (rawT !== "" && !isNaN(numT) && rawS !== "" && !isNaN(numS)) {
+                const tol = Math.max(1.0, Math.abs(numT) * 0.005);
+                const ok = Math.abs(numS - numT) <= tol;
+                return { earned: ok ? maxWeight : 0, autoGraded: true, ok: ok };
+            }
+            return { earned: 0, autoGraded: false, ok: false };
+        }
+
+        function submitExam(isForced) {
+            if (!isForced && !confirm("هل أنت متأكد من اعتماد وإنهاء الامتحان؟")) return;
+            isSubmitted = true;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            clearInterval(timerInterval);
+            document.querySelectorAll("input, textarea").forEach(el => el.disabled = true);
+            const btn = document.getElementById("submit-btn");
+            btn.innerText = "✓ تم اعتماد الامتحان";
+            btn.disabled = true;
+
+            const rawP1 = (document.getElementById("prac1").value || "").trim();
+            const rawP2 = (document.getElementById("prac2").value || "").trim();
+            const numP1 = Number(rawP1.replace(/,/g, ""));
+            const numP2 = Number(rawP2.replace(/,/g, ""));
+            const p1Out = (rawP1 !== "" && !isNaN(numP1)) ? numP1 : (rawP1 || 0);
+            const p2Out = (rawP2 !== "" && !isNaN(numP2)) ? numP2 : (rawP2 || 0);
+
+            const submission = {
+                exam_id: EXAM_ID,
+                name: document.getElementById("trainee_name").value.trim(),
+                id: document.getElementById("trainee_id").value.trim(),
+                prac1: p1Out,
+                prac2: p2Out,
+                answers: {}
+            };
+            for (let i = 1; i <= NUM_Q; i++) {
+                const node = document.querySelector('input[name="q' + i + '"]:checked');
+                submission.answers[i] = node ? node.value : "";
+            }
+            lastSubmissionObj = submission;
+
+            const panel = document.getElementById("result-panel");
+            panel.classList.remove("hidden");
+
+            if (EXAM_MODE === "official" || !PRACTICE_KEY_B64) {
+                downloadSubmissionJson();
+                panel.innerHTML =
+                    '<h3 style="margin:0 0 8px 0; color:#065f46;">✅ تم إنهاء الامتحان وتنزيل ملف الإجابة الرسمي بنجاح</h3>' +
+                    '<p style="margin:0 0 12px 0; color:#0f172a;">يرجى إرسال ملف الإجابة (<code>.json</code>) الذي تم تنزيله إلى إدارة المعهد ليتم تصحيحه آلياً وإصدار تقرير التغذية الراجعة السقراطية.</p>' +
+                    '<div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<button type="button" onclick="downloadSubmissionJson()" class="btn btn-primary">📥 إعادة تحميل ملف الإجابة (.json)</button>' +
+                    '<button type="button" onclick="window.print()" class="btn btn-muted">🖨️ طباعة نسخة من إجاباتي</button>' +
+                    '</div>';
+                panel.scrollIntoView({ behavior: "smooth" });
+                return;
+            }
+
+            // الوضع التدريبي الذاتي: تصحيح فوري وتغذية راجعة سقراطية أوفلاين
+            const keyData = JSON.parse(decodeUtf8Base64(PRACTICE_KEY_B64));
+            const w = Number(keyData.mcq_weight || (50.0 / Math.max(1, NUM_Q)));
+            let mcqScore = 0;
+            let qItemsHtml = "";
+            (keyData.questions || []).forEach(q => {
+                const stuAns = String(submission.answers[q.q_num] || "").trim().toUpperCase();
+                const corr = String(q.correct || "").trim().toUpperCase();
+                const isOk = (stuAns === corr && corr !== "");
+                if (isOk) mcqScore += w;
+                qItemsHtml +=
+                    '<div class="fb-item ' + (isOk ? 'fb-ok' : 'fb-bad') + '">' +
+                    '<div><strong>' + (isOk ? '✅' : '❌') + ' س' + q.q_num + ' (' + escHtml(q.category) + '):</strong> ' + escHtml(q.text) + '</div>' +
+                    '<div style="font-size:13.5px; margin-top:4px;">إجابتك: <strong>' + escHtml(stuAns || 'فارغ') + '</strong> | الإجابة الصحيحة: <strong>' + escHtml(corr) + '</strong></div>' +
+                    '<div style="font-size:13.5px; margin-top:6px; color:#334155;"><strong>💡 التعليل السقراطي:</strong> ' + escHtml(q.rationale) + '</div>' +
+                    '</div>';
+            });
+            mcqScore = Math.round(mcqScore * 100) / 100;
+
+            const p1Info = (keyData.practical && keyData.practical.p1) || {};
+            const p2Info = (keyData.practical && keyData.practical.p2) || {};
+            const ev1 = evaluatePracticalItem(rawP1, p1Info.correct_value, Number(p1Info.weight || 25));
+            const ev2 = evaluatePracticalItem(rawP2, p2Info.correct_value, Number(p2Info.weight || 25));
+            const pracScore = Math.round((ev1.earned + ev2.earned) * 100) / 100;
+            const totalScore = Math.round((mcqScore + pracScore) * 100) / 100;
+            const anyManualText = (!ev1.autoGraded || !ev2.autoGraded);
+
+            panel.innerHTML =
+                '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">' +
+                '<div><h3 style="margin:0; color:#065f46;">🎓 نتيجة الاختبار التدريبي الذاتي والتغذية الراجعة السقراطية</h3>' +
+                '<div style="font-size:14px; color:#334155; margin-top:4px;">الاختيار من متعدد: <strong>' + mcqScore + '/50</strong> | القسم العملي (المُقيّم رقمياً): <strong>' + pracScore + '/50</strong> | المجموع: <strong style="font-size:18px; color:#047857;">' + totalScore + '/100</strong></div>' +
+                (anyManualText ? '<div style="font-size:12.5px; color:#92400e; margin-top:4px;">ملاحظة: الأسئلة العملية النصية (دراسة الحالة) تُقارن ذاتياً بالإجابة النموذجية أدناه.</div>' : '') +
+                '</div>' +
+                '<div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<button type="button" onclick="window.print()" class="btn btn-primary">🖨️ طباعة التقرير</button>' +
+                '<button type="button" onclick="resetOfflineExam()" class="btn btn-warn">🔄 إعادة المحاولة</button>' +
+                '</div></div>' +
+                '<div class="fb-item" style="background:#fffbeb; border-color:#f59e0b;">' +
+                '<strong>📌 مقارنة القسم العملي بالإجابة النموذجية المعتمدة:</strong>' +
+                '<div style="margin-top:6px;">1) ' + escHtml(p1Info.title) + '<br>إجابتك: <code>' + escHtml(rawP1 || 'فارغ') + '</code> | النموذج المعتمد: <strong>' + escHtml(p1Info.correct_value) + '</strong></div>' +
+                '<div style="margin-top:6px;">2) ' + escHtml(p2Info.title) + '<br>إجابتك: <code>' + escHtml(rawP2 || 'فارغ') + '</code> | النموذج المعتمد: <strong>' + escHtml(p2Info.correct_value) + '</strong></div>' +
+                '</div>' +
+                '<h4 style="margin:14px 0 10px 0; color:#0f172a;">تفصيل الأسئلة والتعليل السقراطي:</h4>' + qItemsHtml;
+            panel.scrollIntoView({ behavior: "smooth" });
+        }
+
+        window.onload = function() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const st = JSON.parse(saved);
+                    if (st && !st.isSubmitted && st.name && st.id) {
+                        document.getElementById("trainee_name").value = st.name;
+                        document.getElementById("trainee_id").value = st.id;
+                        document.getElementById("prac1").value = st.prac1 || "";
+                        document.getElementById("prac2").value = st.prac2 || "";
+                        if (st.answers) {
+                            for (const k in st.answers) {
+                                const r = document.querySelector('input[name="' + k + '"][value="' + st.answers[k] + '"]');
+                                if (r) r.checked = true;
+                            }
+                        }
+                        endTime = st.endTime || (Date.now() + TOTAL_SECONDS * 1000);
+                        document.getElementById("login-screen").classList.add("hidden");
+                        document.getElementById("exam-screen").classList.remove("hidden");
+                        updateMetaLine();
+                        timerInterval = setInterval(tick, 500);
+                    }
+                }
+            } catch (e) {}
+        };
+    </script>
+</body>
+</html>
